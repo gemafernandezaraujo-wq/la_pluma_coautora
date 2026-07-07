@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>La Pluma — tu coautora IA</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c9a96e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="La Pluma">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── COLORES MEJORADOS PARA TV/PANTALLA GRANDE ── */
+body {
+  min-height: 100vh;
+  background: #1a1612;        /* menos negro, más cálido */
+  color: #f0e8dc;             /* texto más blanco, más legible */
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;            /* base más grande */
+}
+
+/* Header */
+.header { border-bottom: 1px solid #332d24; padding: 22px 28px 16px; background: #151210; }
+.header h1 { font-size: 20px; letter-spacing: 7px; color: #d4b07a; font-weight: 400; text-transform: uppercase; }
+.header p  { font-size: 11px; color: #6a5e50; letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; }
+
+/* Project switcher */
+.project-bar {
+  background: #120f0c; border-bottom: 1px solid #332d24;
+  padding: 8px 28px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.project-bar span { font-size: 10px; color: #6a5e50; letter-spacing: 2px; text-transform: uppercase; }
+.project-chip {
+  padding: 4px 14px; font-size: 12px; border-radius: 20px;
+  border: 1px solid #332d24; background: transparent;
+  color: #7a6e62; cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.project-chip.active { border-color: #d4b07a; background: #221a0e; color: #d4b07a; }
+.project-chip.new-btn { border-color: #3a3020; color: #5a5045; }
+.project-chip.new-btn:hover { color: #d4b07a; border-color: #d4b07a; }
+
+/* Import/export bar */
+.action-bar {
+  display: flex; gap: 8px; padding: 8px 28px;
+  border-bottom: 1px solid #332d24; background: #151210;
+}
+
+/* Tabs */
+.tabs { display: flex; border-bottom: 1px solid #332d24; background: #151210; overflow-x: auto; }
+.tab {
+  padding: 12px 20px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+  border: none; border-bottom: 2px solid transparent;
+  background: transparent; color: #6a5e50; cursor: pointer;
+  font-family: inherit; transition: all 0.2s; white-space: nowrap;
+}
+.tab.active { border-bottom-color: #d4b07a; color: #d4b07a; }
+
+/* Body */
+.body { max-width: 860px; margin: 0 auto; padding: 28px 24px 80px; }
+
+/* Labels */
+.label { font-size: 11px; color: #7a6e62; letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 8px; }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip {
+  padding: 5px 14px; font-size: 13px; border-radius: 20px;
+  border: 1px solid #332d24; background: transparent;
+  color: #6a5e50; cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.chip.gold.on  { border-color: #d4b07a; background: #221a0e; color: #d4b07a; }
+.chip.blue.on  { border-color: #8eb4c9; background: #0a1520; color: #8eb4c9; }
+.chip.rose.on  { border-color: #c97e8e; background: #2a0a12; color: #c97e8e; }
+.chip.green.on { border-color: #a0c9a0; background: #0e1a0e; color: #a0c9a0; }
+
+/* Inputs */
+textarea, input[type=text] {
+  width: 100%; padding: 14px;
+  background: #201c18; border: 1px solid #3a3228;
+  border-radius: 3px; color: #f0e8dc;
+  font-size: 15px; font-family: inherit; line-height: 1.75; outline: none;
+}
+textarea { resize: vertical; }
+input[type=text] { padding: 10px 13px; font-size: 14px; }
+textarea:focus, input[type=text]:focus { border-color: #6a5240; }
+
+/* Buttons */
+.btn { padding: 10px 22px; border-radius: 3px; border: none; cursor: pointer; font-size: 13px; font-family: inherit; letter-spacing: 1px; text-transform: uppercase; transition: all 0.2s; }
+.btn-primary  { background: #d4b07a; color: #0d0b09; font-weight: 700; }
+.btn-primary:hover { background: #e0c090; }
+.btn-primary:disabled { background: #2a2420; color: #5a5045; cursor: not-allowed; }
+.btn-ghost   { background: transparent; border: 1px solid #3a3228; color: #7a6e62; }
+.btn-ghost:hover { border-color: #6a5e50; color: #c0b0a0; }
+.btn-danger  { background: transparent; border: 1px solid #5a2020; color: #c97e7e; }
+.btn-continue { background: #0e1a0e; border: 1px solid #4a7a4a; color: #8ec98e; }
+.btn-save-scene { background: #1a1030; border: 1px solid #4a3a7a; color: #9a8ec9; }
+.btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Card */
+.card { background: #201c18; border: 1px solid #332d24; border-radius: 3px; padding: 20px 22px; margin-bottom: 12px; }
+
+/* Output */
+.output-box { background: #201c18; border: 1px solid #332d24; border-radius: 3px; padding: 24px 28px; font-size: 16px; line-height: 2; color: #f0e8dc; white-space: pre-wrap; margin-top: 36px; }
+.output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #332d24; padding-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+.output-label { font-size: 11px; color: #7a6e62; letter-spacing: 2px; text-transform: uppercase; }
+
+/* Error / Loading */
+.error { color: #c97e7e; font-size: 14px; margin-top: 10px; }
+.loading-msg { font-size: 13px; color: #7a6e62; font-style: italic; }
+
+/* Hidden */
+.hidden { display: none !important; }
+
+/* Install banner */
+.install-banner {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 999;
+  background: #1a1510; border-top: 1px solid #d4b07a;
+  padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+}
+.install-banner-icon { font-size: 24px; flex-shrink: 0; }
+.install-banner-text { flex: 1; }
+.install-banner-text strong { display: block; font-size: 13px; color: #d4b07a; margin-bottom: 2px; }
+.install-banner-text span  { font-size: 11px; color: #5a5045; }
+.install-banner-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.btn-install  { background: #d4b07a; color: #0d0b09; font-weight: 700; padding: 7px 16px; border: none; border-radius: 3px; font-size: 12px; font-family: inherit; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+.btn-dismiss  { background: transparent; color: #6a5e50; font-size: 18px; border: none; cursor: pointer; padding: 4px 8px; }
+
+/* Char / loc form */
+.char-form { border-color: #3a2e1e !important; }
+.char-form-title { font-size: 13px; color: #d4b07a; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px; }
+.field-grid { display: grid; gap: 14px; }
+.char-card-name    { font-size: 17px; color: #d4b07a; margin-bottom: 4px; }
+.char-card-role    { font-size: 11px; color: #6a5e50; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+.char-card-desc    { font-size: 14px; color: #9a8e82; font-style: italic; }
+.char-card-actions { display: flex; gap: 6px; flex-shrink: 0; margin-left: 12px; }
+.char-card-inner   { display: flex; justify-content: space-between; align-items: flex-start; }
+
+  /* Imagen de referencia */
+  .ref-img { width: 80px; height: 80px; object-fit: cover; border-radius: 3px; border: 1px solid #3a3228; flex-shrink: 0; cursor: pointer; }
+  .ref-img-placeholder { width: 80px; height: 80px; border-radius: 3px; border: 1px dashed #3a3228; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 22px; color: #4a4035; transition: border-color 0.2s; }
+  .ref-img-placeholder:hover { border-color: #d4b07a; color: #d4b07a; }
+  .ref-img-wrap { position: relative; flex-shrink: 0; margin-right: 14px; }
+  .ref-img-wrap:hover .ref-img-remove { opacity: 1; }
+  .ref-img-remove { position: absolute; top: -6px; right: -6px; background: #5a2020; color: #c97e7e; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; opacity: 0; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; }
+  .img-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 200; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+  .img-lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 4px; object-fit: contain; }
+
+/* History */
+.hist-preview { font-size: 14px; color: #9a8e82; font-style: italic; line-height: 1.7; max-height: 80px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%); mask-image: linear-gradient(to bottom, black 50%, transparent 100%); margin-bottom: 10px; }
+.hist-meta    { font-size: 11px; color: #6a5e50; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+
+/* Empty state */
+.empty { text-align: center; padding: 40px 20px; }
+.empty p { color: #6a5e50; font-size: 14px; margin-bottom: 12px; }
+
+/* Mode pills */
+.mode-row { display: flex; gap: 6px; margin-bottom: 24px; flex-wrap: wrap; }
+
+/* Chapter */
+.chapter-card { background: #201c18; border: 1px solid #332d24; border-radius: 3px; margin-bottom: 16px; }
+.chapter-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; cursor: pointer; border-bottom: 1px solid #332d24; }
+.chapter-title { font-size: 15px; color: #d4b07a; }
+.chapter-body { padding: 14px 18px; }
+.scene-item { background: #251f1a; border: 1px solid #3a3228; border-radius: 3px; padding: 14px 16px; margin-bottom: 10px; }
+.scene-title { font-size: 14px; color: #c0b0a0; margin-bottom: 6px; font-weight: bold; }
+.scene-preview { font-size: 13px; color: #7a6e62; font-style: italic; line-height: 1.6; max-height: 60px; overflow: hidden; }
+.scene-actions { display: flex; gap: 6px; margin-top: 10px; }
+.manuscript-box { background: #201c18; border: 1px solid #332d24; border-radius: 3px; padding: 28px 32px; font-size: 16px; line-height: 2.1; color: #f0e8dc; white-space: pre-wrap; }
+
+/* Save scene modal overlay */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal { background: #201c18; border: 1px solid #3a3228; border-radius: 4px; padding: 28px; max-width: 480px; width: 100%; }
+.modal h3 { color: #d4b07a; font-size: 16px; margin-bottom: 20px; letter-spacing: 1px; }
+
+/* Project modal */
+.proj-modal { max-width: 420px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>La Pluma</h1>
+  <p>tu coautora IA</p>
+</div>
+
+<!-- Project switcher -->
+<div class="project-bar">
+  <span>Proyecto:</span>
+  <div id="project-chips"></div>
+  <button class="project-chip new-btn" onclick="newProject()">+ Nuevo</button>
+</div>
+
+<!-- Import/Export -->
+<div class="action-bar">
+  <button class="btn btn-ghost" onclick="exportProject()" style="font-size:11px;padding:6px 14px;">⬇️ Exportar proyecto</button>
+  <label class="btn btn-ghost" style="font-size:11px;padding:6px 14px;cursor:pointer;">⬆️ Importar proyecto<input type="file" accept=".json" onchange="importProject(event)" style="display:none;"></label>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('write')">✍️ Escribir</button>
+  <button class="tab" onclick="switchTab('chars')">👤 Personajes</button>
+  <button class="tab" onclick="switchTab('locations')">📍 Lugares</button>
+  <button class="tab" onclick="switchTab('scenes')">🗒️ Escenas</button>
+  <button class="tab" onclick="switchTab('chapters')">📚 Capítulos</button>
+  <button class="tab" onclick="switchTab('manuscript')">📄 Manuscrito</button>
+  <button class="tab" onclick="switchTab('gallery')">🖼️ Galería</button>
+  <button class="tab" onclick="switchTab('project')">📖 Proyecto</button>
+  <button class="tab" onclick="switchTab('history')">🗂️ Historial</button>
+</div>
+
+<div class="body">
+
+  <!-- ══ WRITE TAB ══ -->
+  <div id="tab-write">
+    <div class="mode-row">
+      <button class="btn btn-primary" id="btn-generate" onclick="setMode('generate',this)">✍️ Generar</button>
+      <button class="btn btn-ghost"   id="btn-rewrite"  onclick="setMode('rewrite',this)">🔄 Reescribir</button>
+      <button class="btn btn-ghost"   id="btn-feedback" onclick="setMode('feedback',this)">🔍 Analizar</button>
+    </div>
+
+    <span class="label">Género (opcional)</span>
+    <div class="chips" id="genre-chips">
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Romántica</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Dark romance</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Distopía</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Supervivencia</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Thriller</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Fantasía</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Contemporánea</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Erótica</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">YA</button>
+      <button class="chip gold" onclick="toggle(this,'genre-chips')">Suspense</button>
+    </div>
+
+    <span class="label">Punto de vista <span style="color:#5a5045;font-size:10px;letter-spacing:1px;">(puedes elegir dos para escenas con cambio de perspectiva)</span></span>
+    <div class="chips" id="pov-chips">
+      <button class="chip rose" onclick="togglePOV(this)">Primera persona</button>
+      <button class="chip rose" onclick="togglePOV(this)">Tercera limitada</button>
+      <button class="chip rose" onclick="togglePOV(this)">Tercera omnisciente</button>
+      <button class="chip rose" onclick="togglePOV(this)">Segunda persona</button>
+    </div>
+
+    <span class="label">Atmósfera</span>
+    <div class="chips">
+      <button class="chip gold" onclick="toggle(this)">Oscuro</button>
+      <button class="chip gold" onclick="toggle(this)">Romántico</button>
+      <button class="chip gold" onclick="toggle(this)">Tenso</button>
+      <button class="chip gold" onclick="toggle(this)">Melancólico</button>
+      <button class="chip gold" onclick="toggle(this)">Esperanzador</button>
+      <button class="chip gold" onclick="toggle(this)">Íntimo</button>
+      <button class="chip gold" onclick="toggle(this)">Épico</button>
+      <button class="chip gold" onclick="toggle(this)">Crudo</button>
+    </div>
+
+    <span class="label">Extensión</span>
+    <div class="chips" id="length-wrap">
+      <button class="chip green" onclick="setLength(0,this)">Corta ~300 pal.</button>
+      <button class="chip green on" onclick="setLength(1,this)">Media ~600 pal.</button>
+      <button class="chip green" onclick="setLength(2,this)">Larga ~1000 pal.</button>
+    </div>
+
+    <!-- Loc selector -->
+    <div id="loc-selector-wrap" class="hidden">
+      <span class="label">Localización de la escena</span>
+      <div class="chips" id="loc-chips"></div>
+    </div>
+
+    <!-- Char selector -->
+    <div id="char-selector-wrap" class="hidden">
+      <span class="label">Personajes en escena</span>
+      <div class="chips" id="char-chips"></div>
+    </div>
+
+    <textarea id="main-input" rows="6" placeholder="Describe la escena que necesitas...&#10;&#10;&quot;Escena romántica de tensión entre Mara y Kai. Atrapados en una cueva. Ella desconfía pero hay atracción inevitable.&quot;&#10;&#10;Cuanto más detalle, mejor resultado."></textarea>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="submit-btn" onclick="handleSubmit()">Generar escena</button>
+      <span id="loading-msg" class="loading-msg hidden">Escribiendo...</span>
+    </div>
+    <p class="error hidden" id="error-msg"></p>
+
+    <!-- Output -->
+    <div id="output-wrap" class="hidden">
+      <div class="output-box">
+        <div class="output-header">
+          <span class="output-label">Escena generada</span>
+          <div class="btn-row" style="margin:0;">
+            <button class="btn btn-continue" onclick="handleContinue()">↓ Continuar</button>
+            <button class="btn btn-save-scene" onclick="openSaveModal()">📚 Guardar en capítulo</button>
+            <button class="btn btn-ghost" onclick="saveToNewDraft()" style="border-color:#4a3a7a;color:#9a8ec9;">🗒️ Guardar como borrador</button>
+            <button class="btn btn-ghost" onclick="copyOutput()">Copiar</button>
+            <button class="btn btn-ghost" onclick="handleClear()">Limpiar</button>
+          </div>
+        </div>
+        <div id="output-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CHARS TAB ══ -->
+  <div id="tab-chars" class="hidden">
+    <p style="font-size:14px;color:#7a6e62;font-style:italic;margin-bottom:20px;">Aquí viven tus personajes. Cuanto más les cuentes, mejor los escribirá la IA.</p>
+    <div id="chars-list"></div>
+    <div id="char-form-wrap" class="hidden"></div>
+    <button class="btn btn-ghost" id="add-char-btn" onclick="showCharForm()" style="margin-top:4px;">+ Añadir personaje</button>
+  </div>
+
+  <!-- ══ LOCATIONS TAB ══ -->
+  <div id="tab-locations" class="hidden">
+    <p style="font-size:14px;color:#7a6e62;font-style:italic;margin-bottom:20px;">Tus escenarios. La IA los usará para mantener coherencia de ambiente y detalles.</p>
+    <div id="locations-list"></div>
+    <div id="loc-form-wrap" class="hidden"></div>
+    <button class="btn btn-ghost" id="add-loc-btn" onclick="showLocForm()" style="margin-top:4px;">+ Añadir localización</button>
+  </div>
+
+  <!-- ══ SCENES TAB ══ -->
+  <div id="tab-scenes" class="hidden">
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-primary" onclick="newDraftScene()">+ Nueva escena</button>
+      <span style="font-size:13px;color:#7a6e62;font-style:italic;">Aquí están tus escenas en progreso — las que estás trabajando o aún no has asignado a un capítulo.</span>
+    </div>
+    <div id="scenes-list"></div>
+  </div>
+
+  <!-- ══ CHAPTERS TAB ══ -->
+  <div id="tab-chapters" class="hidden">
+    <p style="font-size:14px;color:#7a6e62;font-style:italic;margin-bottom:20px;">Organiza tus escenas en capítulos. Arrastra para reordenar, expande para ver el contenido.</p>
+    <div id="chapters-list"></div>
+    <button class="btn btn-ghost" onclick="addChapter()" style="margin-top:4px;">+ Añadir capítulo</button>
+  </div>
+
+  <!-- ══ MANUSCRIPT TAB ══ -->
+  <div id="tab-manuscript" class="hidden">
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="buildManuscript()">🔄 Generar manuscrito</button>
+      <button class="btn btn-ghost" onclick="exportManuscript()">⬇️ Exportar como .txt</button>
+    </div>
+    <div id="manuscript-content">
+      <div class="empty"><p>Pulsa "Generar manuscrito" para montar todas tus escenas en orden.</p></div>
+    </div>
+  </div>
+
+  <!-- ══ GALLERY TAB ══ -->
+  <div id="tab-gallery" class="hidden">
+    <p style="font-size:14px;color:#7a6e62;font-style:italic;margin-bottom:20px;">Mood board, referencias visuales, mapas, inspiraciones... todo lo que ayuda a visualizar tu novela.</p>
+    <label class="btn btn-ghost" style="cursor:pointer;display:inline-block;margin-bottom:20px;">
+      + Añadir imagen<input type="file" accept="image/*" multiple onchange="addGalleryImages(event)" style="display:none;">
+    </label>
+    <div id="gallery-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;"></div>
+  </div>
+
+  <!-- ══ PROJECT TAB ══ -->
+  <div id="tab-project" class="hidden">
+    <p style="font-size:14px;color:#7a6e62;font-style:italic;margin-bottom:20px;">El alma de tu novela. Cuanto más cuentes aquí, más coherente será la IA en cada escena.</p>
+    <div class="card">
+      <div class="field-grid">
+        <div><label class="label">Título</label><input type="text" id="proj-title" placeholder="El título de tu novela..." oninput="saveProjectData()"></div>
+        <div><label class="label">Género y subgénero</label><input type="text" id="proj-genre" placeholder="Romance oscuro, distopía, thriller psicológico..." oninput="saveProjectData()"></div>
+        <div><label class="label">Sinopsis (lo que necesita saber la IA siempre)</label><textarea id="proj-synopsis" rows="4" placeholder="De qué va la historia, el conflicto central, el mundo..." oninput="saveProjectData()" style="min-height:90px;"></textarea></div>
+        <div><label class="label">Tono y estilo de escritura</label><textarea id="proj-tone" rows="3" placeholder="Prosa lírica pero directa. Diálogos secos. Sin adornos innecesarios..." oninput="saveProjectData()" style="min-height:70px;"></textarea></div>
+        <div><label class="label">Reglas del mundo / contexto especial</label><textarea id="proj-rules" rows="3" placeholder="Si hay magia, tecnología especial, reglas sociales, época histórica..." oninput="saveProjectData()" style="min-height:70px;"></textarea></div>
+        <div><label class="label">Notas permanentes para la IA</label><textarea id="proj-notes" rows="3" placeholder="Evita los adverbios en -mente. Nunca uses 'susurró'. Los personajes muestran, no explican..." oninput="saveProjectData()" style="min-height:70px;"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HISTORY TAB ══ -->
+  <div id="tab-history" class="hidden">
+    <p style="font-size:14px;color:#7a6e62;font-style:italic;margin-bottom:20px;">Las últimas 10 escenas de esta sesión.</p>
+    <div id="history-list">
+      <div class="card empty"><p>Todavía no has generado nada en esta sesión.</p></div>
+    </div>
+  </div>
+
+</div><!-- /body -->
+
+<!-- Save Scene Modal -->
+<div class="modal-overlay hidden" id="save-modal">
+  <div class="modal">
+    <h3>💾 Guardar escena</h3>
+    <div class="field-grid">
+      <div><label class="label">Título de la escena</label><input type="text" id="scene-title-input" placeholder="Ej: La moto, El taller, La llamada a las 2AM..."></div>
+      <div>
+        <label class="label">Capítulo</label>
+        <select id="scene-chapter-select" style="width:100%;padding:10px 13px;background:#201c18;border:1px solid #3a3228;border-radius:3px;color:#f0e8dc;font-size:14px;font-family:inherit;">
+          <option value="">-- Sin capítulo asignado --</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn btn-primary" onclick="saveScene()">Guardar</button>
+      <button class="btn btn-ghost" onclick="closeSaveModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Project Modal -->
+<div class="modal-overlay hidden" id="proj-modal">
+  <div class="modal proj-modal">
+    <h3>📖 Nuevo proyecto</h3>
+    <div class="field-grid">
+      <div><label class="label">Nombre del proyecto</label><input type="text" id="new-proj-name" placeholder="El Precio del Deseo, RESET, Entrepinos..."></div>
+    </div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn btn-primary" onclick="createProject()">Crear</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('proj-modal').classList.add('hidden')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PWA Install Banner -->
+<div class="install-banner hidden" id="install-banner">
+  <div class="install-banner-icon">✍️</div>
+  <div class="install-banner-text">
+    <strong>Instalar La Pluma</strong>
+    <span>Accede desde tu pantalla de inicio, sin navegador</span>
+  </div>
+  <div class="install-banner-actions">
+    <button class="btn-install" id="install-btn">Instalar</button>
+    <button class="btn-dismiss" id="install-dismiss">✕</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ══════════════════════════════════════════════════════════════════
+const API_KEY = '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';
+
+let currentMode   = 'generate';
+let currentLength = 1;
+const lengthTokens = [500, 900, 1500];
+let selectedCharIds = [];
+let selectedLocId   = null;
+let sessionHistory  = [];
+let currentOutput   = '';
+
+// Multi-project
+let projects     = [];   // [{id, name, chars, locations, chapters, projectData}]
+let activeProject = null; // referencia al proyecto activo
+
+// Shortcuts para el proyecto activo
+function P() { return activeProject; }
+function chars()    { return P() ? P().characters : []; }
+function locs()     { return P() ? P().locations  : []; }
+function chapters() { return P() ? P().chapters   : []; }
+function projData() { return P() ? P().projectData : {}; }
+
+// ══════════════════════════════════════════════════════════════════
+// SUPABASE CONFIG
+// ══════════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://jtiuzwcattzmzuclirfv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_o_t26WJVRcdzJ-O47MSQLQ_bFVDMP8v';
+const USER_KEY = 'gema_lapluma_v1'; // Clave fija — todos tus dispositivos comparten estos datos
+
+let syncTimer = null;
+
+async function sbFetch(path, opts = {}) {
+  return fetch(SUPABASE_URL + path, {
+    ...opts,
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      ...(opts.headers || {})
+    }
+  });
+}
+
+function showSyncStatus(msg, color) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = color || '#8ea8c9';
+  el.style.display = msg ? 'inline' : 'none';
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PERSISTENCIA — SUPABASE + localStorage como respaldo
+// ══════════════════════════════════════════════════════════════════
+function saveLocalBackup() {
+  try { localStorage.setItem('lapluma_projects', JSON.stringify(projects)); } catch {}
+  try { localStorage.setItem('lapluma_active', activeProject ? activeProject.id : ''); } catch {}
+}
+
+async function saveAll() {
+  saveLocalBackup();
+  if (syncTimer) clearTimeout(syncTimer);
+  showSyncStatus('⏳ Guardando...', '#c9a96e');
+  syncTimer = setTimeout(async () => {
+    try {
+      const body = JSON.stringify({
+        id: USER_KEY,
+        data: { projects, activeId: activeProject ? activeProject.id : '' },
+        updated_at: new Date().toISOString()
+      });
+      const res = await sbFetch('/rest/v1/projects', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body
+      });
+      if (res.ok || res.status === 201 || res.status === 204) {
+        showSyncStatus('✓ Guardado en la nube', '#8ec98e');
+        setTimeout(() => showSyncStatus(''), 3000);
+      } else {
+        throw new Error('HTTP ' + res.status);
+      }
+    } catch (e) {
+      showSyncStatus('⚠ Solo guardado local', '#c9a96e');
+      console.warn('Supabase save failed:', e);
+    }
+  }, 1500);
+}
+
+async function loadAll() {
+  // 1. Cargar local primero (instantáneo)
+  let localProjects = [];
+  try {
+    const d = localStorage.getItem('lapluma_projects');
+    if (d) localProjects = JSON.parse(d);
+  } catch {}
+
+  // Migrar datos de versiones anteriores
+  if (!localProjects.length) {
+    let oldChars = [], oldLocs = [], oldProj = {};
+    try { const d = localStorage.getItem('lapluma_chars'); if (d) oldChars = JSON.parse(d); } catch {}
+    try { const d = localStorage.getItem('lapluma_locs');  if (d) oldLocs  = JSON.parse(d); } catch {}
+    try { const d = localStorage.getItem('lapluma_project'); if (d) oldProj = JSON.parse(d); } catch {}
+    if (oldChars.length || oldLocs.length || oldProj.title) {
+      localProjects = [makeProject(oldProj.title || 'Mi novela', oldChars, oldLocs, oldProj)];
+    }
+  }
+
+  // 2. Intentar cargar desde Supabase
+  try {
+    showSyncStatus('☁ Conectando...', '#8ea8c9');
+    const res = await sbFetch('/rest/v1/projects?id=eq.' + encodeURIComponent(USER_KEY) + '&select=data,updated_at', {
+      headers: { 'Prefer': '' }
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      if (rows && rows.length > 0 && rows[0].data && rows[0].data.projects) {
+        const cloudProjects = rows[0].data.projects;
+        const cloudActiveId = rows[0].data.activeId;
+        // Comparar qué tiene más datos (nube vs local)
+        const countData = arr => arr.reduce((a, p) =>
+          a + (p.characters?.length||0) + (p.locations?.length||0) + (p.chapters?.length||0), 0);
+        if (countData(cloudProjects) >= countData(localProjects)) {
+          projects = cloudProjects;
+          activeProject = projects.find(p => p.id === cloudActiveId) || projects[0];
+        } else {
+          projects = localProjects;
+          try { const aid = localStorage.getItem('lapluma_active'); activeProject = projects.find(p => p.id === aid) || projects[0]; } catch { activeProject = projects[0]; }
+          saveAll(); // Subir local a la nube
+        }
+        showSyncStatus('✓ Sincronizado', '#8ec98e');
+        setTimeout(() => showSyncStatus(''), 3000);
+      } else {
+        // Sin datos en nube — usar local y subir
+        projects = localProjects.length ? localProjects : [makeProject('Mi novela')];
+        try { const aid = localStorage.getItem('lapluma_active'); activeProject = projects.find(p => p.id === aid) || projects[0]; } catch { activeProject = projects[0]; }
+        showSyncStatus('✓ Conectado', '#8ec98e');
+        setTimeout(() => showSyncStatus(''), 2000);
+        saveAll();
+      }
+    } else {
+      throw new Error('HTTP ' + res.status);
+    }
+  } catch (e) {
+    console.warn('Supabase load failed, using local:', e);
+    projects = localProjects.length ? localProjects : [makeProject('Mi novela')];
+    try { const aid = localStorage.getItem('lapluma_active'); activeProject = projects.find(p => p.id === aid) || projects[0]; } catch { activeProject = projects[0]; }
+    showSyncStatus('⚠ Sin conexión — datos locales', '#c9a96e');
+    setTimeout(() => showSyncStatus(''), 4000);
+  }
+}
+
+function makeProject(name, chars=[], locs=[], projData={}, chapters=[]) {
+  return {
+    id: Date.now().toString() + Math.random().toString(36).slice(2),
+    name,
+    characters: chars,
+    locations: locs,
+    chapters: chapters,
+    projectData: { title:'', genre:'', synopsis:'', tone:'', rules:'', notes:'', ...projData }
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════
+// MULTIPROYECTO
+// ══════════════════════════════════════════════════════════════════
+function renderProjectBar() {
+  const el = document.getElementById('project-chips');
+  el.innerHTML = projects.map(p => `
+    <span style="display:inline-flex;align-items:center;gap:2px;">
+      <button class="project-chip ${p.id === activeProject.id ? 'active' : ''}"
+        onclick="switchProject('${p.id}')"
+        ondblclick="renameProject('${p.id}')"
+        title="Doble clic para renombrar">${p.name}</button>
+      ${projects.length > 1 ? `<button onclick="deleteProject('${p.id}')" title="Eliminar proyecto" style="background:transparent;border:none;color:#5a2020;cursor:pointer;font-size:13px;padding:0 3px;line-height:1;">✕</button>` : ''}
+    </span>
+  `).join('');
+  updateTabCounts();
+}
+
+function deleteProject(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm('¿Eliminar el proyecto "' + p.name + '" y TODO su contenido? Esta acción no se puede deshacer.')) return;
+  projects = projects.filter(x => x.id !== id);
+  if (activeProject.id === id) activeProject = projects[0];
+  saveAll();
+  renderProjectBar();
+  renderCharSelector();
+  renderLocSelector();
+  fillProjectForm();
+}
+
+function switchProject(id) {
+  activeProject = projects.find(p => p.id === id);
+  saveAll();
+  renderProjectBar();
+  renderCharSelector();
+  renderLocSelector();
+  fillProjectForm();
+  selectedCharIds = [];
+  selectedLocId = null;
+  currentOutput = '';
+  document.getElementById('output-wrap').classList.add('hidden');
+}
+
+function newProject() {
+  document.getElementById('new-proj-name').value = '';
+  document.getElementById('proj-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('new-proj-name').focus(), 100);
+}
+
+function createProject() {
+  const name = document.getElementById('new-proj-name').value.trim();
+  if (!name) { alert('Dale un nombre al proyecto'); return; }
+  const p = makeProject(name);
+  projects.push(p);
+  activeProject = p;
+  saveAll();
+  document.getElementById('proj-modal').classList.add('hidden');
+  renderProjectBar();
+  renderCharSelector();
+  renderLocSelector();
+  fillProjectForm();
+  switchTab('project');
+}
+
+function renameProject(id) {
+  const p = projects.find(x => x.id === id);
+  const name = prompt('Nuevo nombre:', p.name);
+  if (name && name.trim()) { p.name = name.trim(); saveAll(); renderProjectBar(); }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════════════════
+const TABS = ['write','chars','locations','scenes','chapters','manuscript','gallery','project','history'];
+const TAB_LABELS = ['✍️ Escribir','👤 Personajes','📍 Lugares','🗒️ Escenas','📚 Capítulos','📄 Manuscrito','🖼️ Galería','📖 Proyecto','🗂️ Historial'];
+
+function updateTabCounts() {
+  const counts = {
+    chars:     chars().length,
+    locations: locs().length,
+    scenes:    getDraftScenes ? getDraftScenes().length : 0,
+    chapters:  chapters().length,
+  };
+  document.querySelectorAll('.tab').forEach((btn, i) => {
+    const name = TABS[i];
+    const base = TAB_LABELS[i];
+    btn.textContent = counts[name] !== undefined && counts[name] > 0
+      ? base + ' (' + counts[name] + ')'
+      : base;
+  });
+}
+function switchTab(name) {
+  TABS.forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+  document.querySelectorAll('.tab').forEach((btn, i) => btn.classList.toggle('active', TABS[i] === name));
+  updateTabCounts();
+  if (name === 'chars')      renderCharsList();
+  if (name === 'locations')  renderLocsList();
+  if (name === 'scenes')     renderScenesList();
+  if (name === 'chapters')   renderChaptersList();
+  if (name === 'manuscript') buildManuscript();
+  if (name === 'gallery')    renderGallery();
+  if (name === 'history')    renderHistory();
+  if (name === 'project')    fillProjectForm();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PROJECT DATA
+// ══════════════════════════════════════════════════════════════════
+function saveProjectData() {
+  if (!P()) return;
+  P().projectData = {
+    title:    document.getElementById('proj-title').value,
+    genre:    document.getElementById('proj-genre').value,
+    synopsis: document.getElementById('proj-synopsis').value,
+    tone:     document.getElementById('proj-tone').value,
+    rules:    document.getElementById('proj-rules').value,
+    notes:    document.getElementById('proj-notes').value,
+  };
+  saveAll();
+}
+function fillProjectForm() {
+  const pd = projData();
+  ['title','genre','synopsis','tone','rules','notes'].forEach(k => {
+    const el = document.getElementById('proj-' + k);
+    if (el) el.value = pd[k] || '';
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PERSONAJES
+// ══════════════════════════════════════════════════════════════════
+const CHAR_FIELDS = [
+  { k:'name',        label:'Nombre',              ph:'Nombre completo del personaje', big:false },
+  { k:'age',         label:'Edad',                ph:'25', big:false },
+  { k:'role',        label:'Rol en la historia',  ph:'Protagonista, antagonista, secundario...', big:false },
+  { k:'physical',    label:'Descripción física',  ph:'Altura, complexión, rasgos que importan a la narración...', big:true },
+  { k:'personality', label:'Personalidad',        ph:'Cómo es por dentro, sus contradicciones, qué le mueve...', big:true },
+  { k:'voice',       label:'Voz y forma de hablar', ph:'Frases cortas, directo, irónico, evita el conflicto abierto...', big:true },
+  { k:'fears',       label:'Miedos y conflictos', ph:'Lo que más teme, sus heridas del pasado...', big:true },
+  { k:'wounds',      label:'Herida emocional',    ph:'La herida que arrastra y que define sus decisiones...', big:true },
+  { k:'speech',      label:'Tics / muletillas',   ph:'Gestos físicos repetidos, palabras que usa mucho...', big:false },
+  { k:'extra',       label:'LO QUE LA IA DEBE SABER SIEMPRE', ph:'Instrucciones críticas para este personaje específico', big:true },
+];
+
+function renderCharSelector() {
+  const wrap  = document.getElementById('char-selector-wrap');
+  const chips = document.getElementById('char-chips');
+  if (!chars().length) { wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  chips.innerHTML = chars().map(c => `
+    <button class="chip gold ${selectedCharIds.includes(c.id) ? 'on' : ''}" onclick="toggleChar('${c.id}',this)">${c.name}</button>
+  `).join('');
+}
+
+function toggleChar(id, el) {
+  const i = selectedCharIds.indexOf(id);
+  if (i >= 0) selectedCharIds.splice(i,1); else selectedCharIds.push(id);
+  el.classList.toggle('on');
+}
+
+function renderCharsList() {
+  const list   = document.getElementById('chars-list');
+  const addBtn = document.getElementById('add-char-btn');
+  if (!chars().length) {
+    list.innerHTML = '<div class="card empty"><p>Todavía no hay ningún personaje guardado.</p></div>';
+    addBtn.textContent = '+ Crear primer personaje';
+  } else {
+    list.innerHTML = chars().map((c,i) => `
+      <div class="card">
+        <div class="char-card-inner">
+          ${c.image ? `
+            <div class="ref-img-wrap">
+              <img class="ref-img" src="${c.image}" alt="${c.name}" onclick="openLightbox('${c.image}')">
+              <button class="ref-img-remove" onclick="removeCharImg(${i})" title="Quitar imagen">✕</button>
+            </div>` : `
+            <label class="ref-img-placeholder" title="Añadir imagen de referencia" style="margin-right:14px;">
+              🖼️<input type="file" accept="image/*" onchange="setCharImg(event,${i})" style="display:none;">
+            </label>`}
+          <div style="flex:1;">
+            <p class="char-card-name">${c.name}</p>
+            ${c.role ? `<p class="char-card-role">${c.role}</p>` : ''}
+            ${c.personality ? `<p class="char-card-desc">${c.personality.slice(0,120)}${c.personality.length>120?'...':''}</p>` : ''}
+          </div>
+          <div class="char-card-actions">
+            <button class="btn btn-ghost" onclick="editChar(${i})">Editar</button>
+            <button class="btn btn-danger" onclick="deleteChar(${i})">✕</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    addBtn.textContent = '+ Añadir personaje';
+  }
+  addBtn.classList.remove('hidden');
+}
+
+function showCharForm(editIndex=null) {
+  const wrap = document.getElementById('char-form-wrap');
+  document.getElementById('add-char-btn').classList.add('hidden');
+  const ch = editIndex !== null ? { ...chars()[editIndex] } : { id: Date.now().toString() };
+  wrap.innerHTML = `
+    <div class="card char-form">
+      <p class="char-form-title">${editIndex !== null ? 'Editando: ' + ch.name : 'Nuevo personaje'}</p>
+      <div class="field-grid">
+        ${CHAR_FIELDS.map(f => `
+          <div>
+            <label class="label">${f.label}</label>
+            ${f.big
+              ? `<textarea id="cf-${f.k}" rows="3" placeholder="${f.ph}" style="min-height:70px;">${ch[f.k]||''}</textarea>`
+              : `<input type="text" id="cf-${f.k}" placeholder="${f.ph}" value="${(ch[f.k]||'').replace(/"/g,'&quot;')}">`
+            }
+          </div>
+        `).join('')}
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="saveChar(${editIndex},'${ch.id}')">Guardar personaje</button>
+        <button class="btn btn-ghost" onclick="cancelCharForm()">Cancelar</button>
+      </div>
+    </div>`;
+  wrap.classList.remove('hidden');
+}
+
+function editChar(i) { showCharForm(i); }
+function saveChar(editIndex, id) {
+  const ch = { id };
+  CHAR_FIELDS.forEach(f => { const el = document.getElementById('cf-' + f.k); ch[f.k] = el ? el.value.trim() : ''; });
+  if (!ch.name) { alert('El personaje necesita al menos un nombre.'); return; }
+  if (editIndex !== null) P().characters[editIndex] = ch; else P().characters.push(ch);
+  saveAll(); cancelCharForm(); renderCharsList(); renderCharSelector();
+}
+function deleteChar(i) {
+  if (!confirm('¿Eliminar a ' + chars()[i].name + '?')) return;
+  const id = chars()[i].id;
+  P().characters.splice(i,1);
+  selectedCharIds = selectedCharIds.filter(x => x !== id);
+  saveAll(); renderCharsList(); renderCharSelector();
+}
+function cancelCharForm() {
+  document.getElementById('char-form-wrap').classList.add('hidden');
+  document.getElementById('char-form-wrap').innerHTML = '';
+  document.getElementById('add-char-btn').classList.remove('hidden');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LOCALIZACIONES
+// ══════════════════════════════════════════════════════════════════
+const LOC_FIELDS = [
+  { k:'name',       label:'Nombre del lugar',           ph:'La cafetería de la universidad, El apartamento de Kai...', big:false },
+  { k:'desc',       label:'Descripción general',        ph:'Cómo es el lugar, tamaño, distribución...', big:true },
+  { k:'atmosphere', label:'Atmósfera y ambiente',       ph:'Luz tenue, siempre fría, huele a café quemado...', big:true },
+  { k:'details',    label:'Detalles sensoriales clave', ph:'Lo que se ve, oye, huele, toca...', big:true },
+  { k:'rules',      label:'Reglas o restricciones',     ph:'Solo se puede entrar con tarjeta, territorio neutral...', big:false },
+  { k:'extra',      label:'Lo que la IA debe saber',    ph:'Cualquier cosa esencial para mantener coherencia', big:true },
+];
+
+function renderLocSelector() {
+  const wrap  = document.getElementById('loc-selector-wrap');
+  const chips = document.getElementById('loc-chips');
+  if (!locs().length) { wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  chips.innerHTML = locs().map(l => `
+    <button class="chip blue ${selectedLocId === l.id ? 'on' : ''}" onclick="toggleLoc('${l.id}',this)">${l.name}</button>
+  `).join('');
+}
+
+function toggleLoc(id, el) {
+  if (selectedLocId === id) { selectedLocId = null; el.classList.remove('on'); }
+  else {
+    selectedLocId = id;
+    document.querySelectorAll('#loc-chips .chip').forEach(c => c.classList.remove('on'));
+    el.classList.add('on');
+  }
+}
+
+function renderLocsList() {
+  const list   = document.getElementById('locations-list');
+  const addBtn = document.getElementById('add-loc-btn');
+  if (!locs().length) {
+    list.innerHTML = '<div class="card empty"><p>Todavía no hay ninguna localización guardada.</p></div>';
+    addBtn.textContent = '+ Crear primera localización';
+  } else {
+    list.innerHTML = locs().map((l,i) => `
+      <div class="card">
+        <div class="char-card-inner">
+          ${l.image ? `
+            <div class="ref-img-wrap">
+              <img class="ref-img" src="${l.image}" alt="${l.name}" onclick="openLightbox('${l.image}')">
+              <button class="ref-img-remove" onclick="removeLocImg(${i})" title="Quitar imagen">✕</button>
+            </div>` : `
+            <label class="ref-img-placeholder" title="Añadir imagen de referencia" style="margin-right:14px;">
+              🖼️<input type="file" accept="image/*" onchange="setLocImg(event,${i})" style="display:none;">
+            </label>`}
+          <div style="flex:1;">
+            <p class="char-card-name">${l.name}</p>
+            ${l.atmosphere ? `<p class="char-card-desc">${l.atmosphere.slice(0,120)}${l.atmosphere.length>120?'...':''}</p>` : ''}
+          </div>
+          <div class="char-card-actions">
+            <button class="btn btn-ghost" onclick="editLoc(${i})">Editar</button>
+            <button class="btn btn-danger" onclick="deleteLoc(${i})">✕</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    addBtn.textContent = '+ Añadir localización';
+  }
+  addBtn.classList.remove('hidden');
+}
+
+function showLocForm(editIndex=null) {
+  const wrap = document.getElementById('loc-form-wrap');
+  document.getElementById('add-loc-btn').classList.add('hidden');
+  const loc = editIndex !== null ? { ...locs()[editIndex] } : { id: Date.now().toString() };
+  wrap.innerHTML = `
+    <div class="card char-form">
+      <p class="char-form-title">${editIndex !== null ? 'Editando: ' + loc.name : 'Nueva localización'}</p>
+      <div class="field-grid">
+        ${LOC_FIELDS.map(f => `
+          <div>
+            <label class="label">${f.label}</label>
+            ${f.big
+              ? `<textarea id="lf-${f.k}" rows="3" placeholder="${f.ph}" style="min-height:70px;">${loc[f.k]||''}</textarea>`
+              : `<input type="text" id="lf-${f.k}" placeholder="${f.ph}" value="${(loc[f.k]||'').replace(/"/g,'&quot;')}">`
+            }
+          </div>
+        `).join('')}
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="saveLoc(${editIndex},'${loc.id}')">Guardar localización</button>
+        <button class="btn btn-ghost" onclick="cancelLocForm()">Cancelar</button>
+      </div>
+    </div>`;
+  wrap.classList.remove('hidden');
+}
+
+function editLoc(i) { showLocForm(i); }
+function saveLoc(editIndex, id) {
+  const loc = { id };
+  LOC_FIELDS.forEach(f => { const el = document.getElementById('lf-' + f.k); loc[f.k] = el ? el.value.trim() : ''; });
+  if (!loc.name) { alert('La localización necesita al menos un nombre.'); return; }
+  if (editIndex !== null) P().locations[editIndex] = loc; else P().locations.push(loc);
+  saveAll(); cancelLocForm(); renderLocsList(); renderLocSelector();
+}
+function deleteLoc(i) {
+  if (!confirm('¿Eliminar ' + locs()[i].name + '?')) return;
+  const id = locs()[i].id;
+  P().locations.splice(i,1);
+  if (selectedLocId === id) selectedLocId = null;
+  saveAll(); renderLocsList(); renderLocSelector();
+}
+function cancelLocForm() {
+  document.getElementById('loc-form-wrap').classList.add('hidden');
+  document.getElementById('loc-form-wrap').innerHTML = '';
+  document.getElementById('add-loc-btn').classList.remove('hidden');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// CAPÍTULOS Y ESCENAS
+// ══════════════════════════════════════════════════════════════════
+function addChapter() {
+  const name = prompt('Título del capítulo:', 'Capítulo ' + (chapters().length + 1));
+  if (!name) return;
+  P().chapters.push({ id: Date.now().toString(), title: name, scenes: [] });
+  saveAll(); renderChaptersList();
+}
+
+function renderChaptersList() {
+  const el = document.getElementById('chapters-list');
+  if (!chapters().length) {
+    el.innerHTML = '<div class="card empty"><p>Todavía no hay capítulos. Crea el primero y empieza a añadir escenas desde "Escribir".</p></div>';
+    return;
+  }
+  el.innerHTML = chapters().map((ch, ci) => `
+    <div class="chapter-card">
+      <div class="chapter-header" onclick="toggleChapter('ch-body-${ci}')">
+        <span class="chapter-title">📖 ${ch.title} <span style="font-size:12px;color:#6a5e50;">(${ch.scenes.length} escenas)</span></span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px;" onclick="event.stopPropagation();renameChapter(${ci})">✏️</button>
+          <button class="btn btn-danger" style="padding:4px 10px;font-size:11px;" onclick="event.stopPropagation();deleteChapter(${ci})">✕</button>
+        </div>
+      </div>
+      <div class="chapter-body hidden" id="ch-body-${ci}">
+        ${ch.scenes.length ? ch.scenes.map((sc, si) => `
+          <div class="scene-item">
+            <div class="scene-title">${sc.title || 'Sin título'}</div>
+            <div class="scene-preview">${sc.text.slice(0,200)}...</div>
+            <div class="scene-actions">
+              <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="loadSceneToEditor(${ci},${si})">↩ Cargar en editor</button>
+              <button class="btn btn-danger" style="font-size:11px;padding:5px 10px;" onclick="deleteScene(${ci},${si})">✕</button>
+            </div>
+          </div>
+        `).join('') : '<p style="color:#6a5e50;font-size:13px;padding:8px 0;">Sin escenas todavía. Genera una desde Escribir y guárdala aquí.</p>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleChapter(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('hidden');
+}
+
+function renameChapter(ci) {
+  const name = prompt('Nuevo título:', chapters()[ci].title);
+  if (name && name.trim()) { P().chapters[ci].title = name.trim(); saveAll(); renderChaptersList(); }
+}
+
+function deleteChapter(ci) {
+  if (!confirm('¿Eliminar el capítulo "' + chapters()[ci].title + '" y todas sus escenas?')) return;
+  P().chapters.splice(ci, 1); saveAll(); renderChaptersList();
+}
+
+function deleteScene(ci, si) {
+  if (!confirm('¿Eliminar esta escena?')) return;
+  P().chapters[ci].scenes.splice(si, 1); saveAll(); renderChaptersList();
+}
+
+function loadSceneToEditor(ci, si) {
+  const sc = chapters()[ci].scenes[si];
+  currentOutput = sc.text;
+  showOutput(sc.text);
+  switchTab('write');
+}
+
+// Modal guardar escena
+function openSaveModal() {
+  if (!currentOutput) return;
+  // Rellenar el select de capítulos
+  const sel = document.getElementById('scene-chapter-select');
+  sel.innerHTML = '<option value="">-- Sin capítulo asignado --</option>' +
+    chapters().map((ch, i) => `<option value="${i}">${ch.title}</option>`).join('');
+  document.getElementById('scene-title-input').value = '';
+  document.getElementById('save-modal').classList.remove('hidden');
+}
+
+function closeSaveModal() { document.getElementById('save-modal').classList.add('hidden'); }
+
+function saveScene() {
+  const title = document.getElementById('scene-title-input').value.trim() || 'Escena sin título';
+  const chIdx = document.getElementById('scene-chapter-select').value;
+
+  // Si viene de mover un borrador
+  const draftIdx = window._movingDraftIdx;
+  const text = draftIdx !== undefined && draftIdx !== null
+    ? getDraftScenes()[draftIdx].text
+    : currentOutput;
+
+  const scene = { id: Date.now().toString(), title, text };
+
+  if (chIdx !== '') {
+    P().chapters[parseInt(chIdx)].scenes.push(scene);
+  } else {
+    if (!chapters().find(c => c.title === 'Sin capítulo')) {
+      P().chapters.push({ id: 'misc', title: 'Sin capítulo', scenes: [] });
+    }
+    P().chapters.find(c => c.title === 'Sin capítulo').scenes.push(scene);
+  }
+
+  // Si era un borrador, lo eliminamos de la lista
+  if (draftIdx !== undefined && draftIdx !== null) {
+    getDraftScenes().splice(draftIdx, 1);
+    window._movingDraftIdx = null;
+  }
+
+  saveAll();
+  closeSaveModal();
+  alert('✅ Escena guardada en capítulo: "' + title + '"');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// MANUSCRITO
+// ══════════════════════════════════════════════════════════════════
+function buildManuscript() {
+  const el = document.getElementById('manuscript-content');
+  if (!chapters().length || !chapters().some(ch => ch.scenes.length)) {
+    el.innerHTML = '<div class="empty"><p>No hay escenas guardadas todavía. Genera escenas desde Escribir y guárdalas en capítulos.</p></div>';
+    return;
+  }
+  const pd = projData();
+  let text = '';
+  if (pd.title) text += pd.title.toUpperCase() + '\n' + '═'.repeat(pd.title.length) + '\n\n';
+  chapters().forEach(ch => {
+    if (!ch.scenes.length) return;
+    text += '\n' + ch.title.toUpperCase() + '\n' + '─'.repeat(ch.title.length) + '\n\n';
+    ch.scenes.forEach(sc => {
+      if (sc.title) text += '[ ' + sc.title + ' ]\n\n';
+      text += sc.text + '\n\n───\n\n';
+    });
+  });
+  el.innerHTML = `<div class="manuscript-box">${text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`;
+  el._rawText = text;
+}
+
+function exportManuscript() {
+  const el = document.getElementById('manuscript-content');
+  const raw = el._rawText || el.innerText;
+  if (!raw || raw.includes('No hay escenas')) { alert('Genera el manuscrito primero.'); return; }
+  const pd = projData();
+  const blob = new Blob([raw], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (pd.title || 'manuscrito') + '.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// SYSTEM PROMPT
+// ══════════════════════════════════════════════════════════════════
+function buildSystemPrompt() {
+  const charData = chars().filter(c => selectedCharIds.includes(c.id));
+  let charBlock = '';
+  if (charData.length) {
+    charBlock = '\n\nPERSONAJES EN ESTA ESCENA:\n' + charData.map(c => {
+      const lines = [`— ${c.name}${c.age ? ` (${c.age})` : ''}${c.role ? ` · ${c.role}` : ''}`];
+      if (c.physical)    lines.push(`  Físico: ${c.physical}`);
+      if (c.personality) lines.push(`  Personalidad: ${c.personality}`);
+      if (c.voice)       lines.push(`  Voz/forma de hablar: ${c.voice}`);
+      if (c.fears)       lines.push(`  Miedos: ${c.fears}`);
+      if (c.wounds)      lines.push(`  Herida: ${c.wounds}`);
+      if (c.speech)      lines.push(`  Tics/muletillas: ${c.speech}`);
+      if (c.extra)       lines.push(`  IMPORTANTE: ${c.extra}`);
+      return lines.join('\n');
+    }).join('\n\n');
+  }
+
+  const loc = selectedLocId ? locs().find(l => l.id === selectedLocId) : null;
+  let locBlock = '';
+  if (loc) {
+    locBlock = `\n\nLOCALIZACIÓN: ${loc.name}`;
+    if (loc.desc)       locBlock += `\n  Descripción: ${loc.desc}`;
+    if (loc.atmosphere) locBlock += `\n  Atmósfera: ${loc.atmosphere}`;
+    if (loc.details)    locBlock += `\n  Detalles sensoriales: ${loc.details}`;
+    if (loc.rules)      locBlock += `\n  Reglas: ${loc.rules}`;
+  }
+
+  const pd = projData();
+  let projBlock = '';
+  if (pd.title || pd.synopsis || pd.tone || pd.rules || pd.notes) {
+    projBlock = '\n\nCONTEXTO DE LA NOVELA:';
+    if (pd.title)    projBlock += `\n  Título: ${pd.title}`;
+    if (pd.genre)    projBlock += `\n  Género: ${pd.genre}`;
+    if (pd.synopsis) projBlock += `\n  Contexto: ${pd.synopsis}`;
+    if (pd.tone)     projBlock += `\n  Tono y estilo: ${pd.tone}`;
+    if (pd.rules)    projBlock += `\n  Reglas del mundo: ${pd.rules}`;
+    if (pd.notes)    projBlock += `\n  Instrucciones permanentes: ${pd.notes}`;
+  }
+
+  const prompts = {
+    generate: `Eres una coautora experta en narrativa literaria. Escribe la escena completa con calidad editorial.\nNORMAS: prosa rica pero no recargada · diálogos naturales que revelen carácter · ritmo variado según tensión · sensaciones físicas para anclar emociones · en español literario · responde SOLO con la escena, sin explicaciones ni meta-comentarios.${projBlock}${charBlock}${locBlock}`,
+    rewrite:  `Eres una editora y coautora experta. Mejora la escena manteniendo la voz y esencia de la autora.\nNORMAS: conserva la intención original · mejora prosa, ritmo, diálogos, mostrar-no-contar · elimina redundancias y adverbios débiles · responde SOLO con la escena reescrita.${projBlock}${charBlock}${locBlock}`,
+    feedback: `Eres una editora literaria profesional, honesta y constructiva.\nFORMATO:\n## 📊 Valoración general\n## ✅ Lo que funciona\n## 🔧 Lo que necesita trabajo\n## 💬 Diálogos\n## 🎵 Ritmo y prosa\n## 👁️ Punto de vista\n## 💡 Sugerencia estrella\nSé honesta. No alabes por quedar bien. En español.${projBlock}${charBlock}${locBlock}`,
+  };
+  return prompts[currentMode];
+}
+
+// ══════════════════════════════════════════════════════════════════
+// MODOS, CHIPS, LONGITUD
+// ══════════════════════════════════════════════════════════════════
+const MODE_PLACEHOLDERS = {
+  generate: 'Describe la escena que necesitas...\n\n"Escena romántica de tensión entre Mara y Kai. Atrapados en una cueva. Ella desconfía pero hay atracción inevitable."\n\nCuanto más detalle, mejor resultado.',
+  rewrite:  'Pega aquí la escena que quieres mejorar...',
+  feedback: 'Pega aquí la escena que quieres analizar...',
+};
+const MODE_BTN_LABELS = { generate:'Generar escena', rewrite:'Reescribir', feedback:'Analizar' };
+
+function setMode(mode, el) {
+  currentMode = mode;
+  ['generate','rewrite','feedback'].forEach(m => {
+    const btn = document.getElementById('btn-' + m);
+    if (btn) { btn.className = m === mode ? 'btn btn-primary' : 'btn btn-ghost'; }
+  });
+  document.getElementById('main-input').placeholder = MODE_PLACEHOLDERS[mode];
+  document.getElementById('submit-btn').textContent = MODE_BTN_LABELS[mode];
+}
+
+function toggle(el) { el.classList.toggle('on'); }
+function toggleSingle(el, containerId) {
+  const wasOn = el.classList.contains('on');
+  document.querySelectorAll('#' + containerId + ' .chip').forEach(c => c.classList.remove('on'));
+  if (!wasOn) el.classList.add('on');
+}
+function setLength(i, el) {
+  currentLength = i;
+  document.querySelectorAll('#length-wrap .chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+}
+function getSelected(selector) {
+  return [...document.querySelectorAll(selector + ' .chip.on')].map(c => c.textContent.trim());
+}
+function togglePOV(el) {
+  const selected = [...document.querySelectorAll('#pov-chips .chip.on')];
+  if (el.classList.contains('on')) {
+    el.classList.remove('on');
+  } else if (selected.length < 2) {
+    el.classList.add('on');
+  } else {
+    selected[0].classList.remove('on');
+    el.classList.add('on');
+  }
+}
+function getPOV() {
+  const on = [...document.querySelectorAll('#pov-chips .chip.on')].map(c => c.textContent.trim());
+  if (!on.length) return '';
+  if (on.length === 1) return on[0];
+  return on[0] + ' → ' + on[1] + ' (doble PDV)';
+}
+
+// ══════════════════════════════════════════════════════════════════
+// API
+// ══════════════════════════════════════════════════════════════════
+function buildUserPrompt(text, isContinuation) {
+  const genres = getSelected('#genre-chips');
+  const pov    = getPOV();
+  const tones  = getSelected('.chips:not(#genre-chips):not(#pov-chips):not(#length-wrap .chips)');
+  const extras = [];
+  if (genres.length) extras.push('Género: ' + genres.join(', '));
+  if (pov)           extras.push('PDV: ' + pov);
+  if (tones.length)  extras.push('Atmósfera: ' + tones.join(', '));
+  if (currentMode === 'generate') extras.push('Extensión: ' + ['~300 palabras','~600 palabras','~1000 palabras'][currentLength]);
+  const extraBlock = extras.length ? '\n\n[PARÁMETROS: ' + extras.join(' · ') + ']' : '';
+  if (isContinuation) return `Continúa esta escena desde donde termina, manteniendo exactamente el mismo tono, voz y ritmo:\n\n${text}${extraBlock}`;
+  return text + extraBlock;
+}
+
+async function callAPI(userPrompt, maxTokens) {
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: maxTokens,
+      system: buildSystemPrompt(),
+      messages: [{ role: 'user', content: userPrompt }],
+    }),
+  });
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message);
+  return (data.content || []).map(b => b.text || '').join('');
+}
+
+function setLoading(on) {
+  document.getElementById('submit-btn').disabled = on;
+  document.getElementById('loading-msg').classList.toggle('hidden', !on);
+}
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = 'Algo falló 😐 ' + (msg || 'Inténtalo de nuevo.');
+  el.classList.remove('hidden');
+}
+
+async function handleSubmit() {
+  const input = document.getElementById('main-input').value.trim();
+  if (!input) return;
+  document.getElementById('error-msg').classList.add('hidden');
+  setLoading(true);
+  try {
+    const maxT = currentMode === 'feedback' ? 1500 : lengthTokens[currentLength];
+    const text = await callAPI(buildUserPrompt(input, false), maxT);
+    currentOutput = text;
+    showOutput(text);
+    addToHistory(text);
+  } catch(e) { showError(e.message); }
+  finally { setLoading(false); }
+}
+
+async function handleContinue() {
+  if (!currentOutput) return;
+  setLoading(true);
+  try {
+    const maxT = lengthTokens[currentLength];
+    const text = await callAPI(buildUserPrompt(currentOutput, true), maxT);
+    currentOutput += '\n\n' + text;
+    showOutput(currentOutput);
+    addToHistory(text);
+  } catch(e) { showError(e.message); }
+  finally { setLoading(false); }
+}
+
+function showOutput(text) {
+  document.getElementById('output-box').textContent = text;
+  document.getElementById('output-wrap').classList.remove('hidden');
+}
+function handleClear() {
+  currentOutput = '';
+  document.getElementById('output-wrap').classList.add('hidden');
+  document.getElementById('main-input').value = '';
+}
+function copyOutput() { navigator.clipboard.writeText(currentOutput); }
+
+// ══════════════════════════════════════════════════════════════════
+// HISTORIAL
+// ══════════════════════════════════════════════════════════════════
+function addToHistory(text) {
+  const modeLabels = { generate:'Generada', rewrite:'Reescrita', feedback:'Analizada' };
+  sessionHistory.unshift({ mode: currentMode, label: modeLabels[currentMode], text, ts: Date.now() });
+  if (sessionHistory.length > 10) sessionHistory.pop();
+}
+
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!sessionHistory.length) {
+    el.innerHTML = '<div class="card empty"><p>Todavía no has generado nada en esta sesión.</p></div>';
+    return;
+  }
+  el.innerHTML = sessionHistory.map((h, i) => `
+    <div class="card">
+      <p class="hist-meta">${h.label} · ${new Date(h.ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</p>
+      <div class="hist-preview">${h.text}</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="copyHistItem(${i})">Copiar</button>
+        <button class="btn btn-ghost" onclick="restoreHistItem(${i})">Cargar en editor</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyHistItem(i) { navigator.clipboard.writeText(sessionHistory[i].text); }
+function restoreHistItem(i) {
+  currentOutput = sessionHistory[i].text;
+  showOutput(currentOutput);
+  switchTab('write');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// IMPORTAR / EXPORTAR
+// ══════════════════════════════════════════════════════════════════
+function exportProject() {
+  const data = {
+    version: 2,
+    exportDate: new Date().toISOString(),
+    project: activeProject,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const name = (projData().title || P().name || 'la-pluma').replace(/[^a-z0-9áéíóúüñ\s]/gi,'').trim();
+  a.href = url; a.download = name + '-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function importProject(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      let imported;
+      if (data.version === 2 && data.project) {
+        imported = data.project;
+      } else if (data.version === 1) {
+        imported = makeProject(data.project?.title || 'Importado', data.characters||[], data.locations||[], data.project||{});
+      } else throw new Error('Formato no reconocido');
+
+      const importedName = imported.name || imported.projectData?.title || 'sin nombre';
+      const existing = projects.find(p => p.name === imported.name || p.id === imported.id);
+      
+      if (existing) {
+        const choice = confirm('Ya existe un proyecto llamado "' + importedName + '".\n\nPulsa OK para REEMPLAZARLO con la copia de seguridad.\nPulsa Cancelar para crear uno nuevo.');
+        if (choice) {
+          // Reemplazar
+          const idx = projects.indexOf(existing);
+          imported.id = existing.id; // mantener mismo id
+          projects[idx] = imported;
+          activeProject = imported;
+        } else {
+          // Crear nuevo con nombre modificado
+          imported.id = Date.now().toString();
+          imported.name = importedName + ' (importado)';
+          projects.push(imported);
+          activeProject = imported;
+        }
+      } else {
+        imported.id = imported.id || Date.now().toString();
+        projects.push(imported);
+        activeProject = imported;
+      }
+      
+      saveAll();
+      renderProjectBar();
+      renderCharSelector();
+      renderLocSelector();
+      fillProjectForm();
+      alert('✅ Proyecto importado: "' + importedName + '"');
+    } catch(err) { alert('❌ Error al importar: ' + err.message); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ESCENAS EN PROGRESO
+// ══════════════════════════════════════════════════════════════════
+const SCENE_STATES = {
+  draft:    { label: 'Borrador',  color: '#6a5e50', bg: '#201c18' },
+  working:  { label: 'Revisando', color: '#8eb4c9', bg: '#0a1520' },
+  ready:    { label: 'Lista ✓',   color: '#a0c9a0', bg: '#0e1a0e' },
+};
+
+function getDraftScenes() {
+  if (!P().draftScenes) P().draftScenes = [];
+  return P().draftScenes;
+}
+
+function newDraftScene() {
+  const title = prompt('Título de la escena (puedes cambiarlo después):', 'Nueva escena');
+  if (title === null) return;
+  getDraftScenes().unshift({
+    id: Date.now().toString(),
+    title: title || 'Sin título',
+    text: '',
+    state: 'draft',
+    notes: '',
+    createdAt: Date.now(),
+  });
+  saveAll();
+  renderScenesList();
+}
+
+function renderScenesList() {
+  const el = document.getElementById('scenes-list');
+  const scenes = getDraftScenes();
+  if (!scenes.length) {
+    el.innerHTML = '<div class="card empty"><p>No hay escenas en progreso. Pulsa "+ Nueva escena" para empezar, o guarda una desde el editor con "💾 Guardar escena" y márcala como borrador.</p></div>';
+    return;
+  }
+  el.innerHTML = scenes.map((sc, i) => {
+    const st = SCENE_STATES[sc.state] || SCENE_STATES.draft;
+    return `
+    <div class="card" style="border-color:${st.bg === '#201c18' ? '#332d24' : st.color}40;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+        <div style="flex:1;">
+          <input type="text" value="${(sc.title||'').replace(/"/g,'&quot;')}"
+            onchange="updateDraftScene(${i},'title',this.value)"
+            style="background:transparent;border:none;border-bottom:1px solid #3a3228;border-radius:0;padding:4px 0;font-size:16px;color:#d4b07a;width:100%;margin-bottom:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${Object.entries(SCENE_STATES).map(([k,v]) => `
+              <button onclick="updateDraftScene(${i},'state','${k}')"
+                style="padding:3px 10px;font-size:11px;border-radius:10px;border:1px solid ${k===sc.state?v.color:'#332d24'};background:${k===sc.state?v.bg:'transparent'};color:${k===sc.state?v.color:'#5a5045'};cursor:pointer;font-family:inherit;">
+                ${v.label}
+              </button>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="loadDraftToEditor(${i})">↩ Editar</button>
+          <button class="btn btn-save-scene" style="font-size:11px;padding:5px 10px;" onclick="moveDraftToChapter(${i})">📚 Mover a capítulo</button>
+          <button class="btn btn-danger" style="font-size:11px;padding:5px 10px;" onclick="deleteDraftScene(${i})">✕</button>
+        </div>
+      </div>
+      <textarea rows="3" placeholder="Notas sobre esta escena..."
+        onchange="updateDraftScene(${i},'notes',this.value)"
+        style="min-height:60px;font-size:13px;color:#9a8e82;background:#181410;margin-bottom:10px;">${sc.notes||''}</textarea>
+      ${sc.text ? `<div style="font-size:13px;color:#7a6e62;font-style:italic;max-height:80px;overflow:hidden;line-height:1.6;-webkit-mask-image:linear-gradient(to bottom,black 50%,transparent 100%);mask-image:linear-gradient(to bottom,black 50%,transparent 100%);">${sc.text.slice(0,300)}...</div>` : '<p style="font-size:12px;color:#4a4035;font-style:italic;">Sin texto todavía — pulsa "Editar" para escribir o cargar desde el editor.</p>'}
+    </div>`;
+  }).join('');
+}
+
+function updateDraftScene(i, key, value) {
+  getDraftScenes()[i][key] = value;
+  saveAll();
+  if (key === 'state') renderScenesList();
+}
+
+function loadDraftToEditor(i) {
+  const sc = getDraftScenes()[i];
+  currentOutput = sc.text || '';
+  if (sc.text) showOutput(sc.text);
+  document.getElementById('main-input').value = sc.notes || '';
+  // Store index so we can save back
+  window._editingDraftIdx = i;
+  switchTab('write');
+}
+
+function saveToDraft() {
+  const i = window._editingDraftIdx;
+  if (i === undefined || i === null) return false;
+  if (!currentOutput) return false;
+  getDraftScenes()[i].text = currentOutput;
+  saveAll();
+  window._editingDraftIdx = null;
+  return true;
+}
+
+function saveToNewDraft() {
+  if (!currentOutput) return;
+  const title = prompt('Título para esta escena:', 'Escena ' + (getDraftScenes().length + 1));
+  if (title === null) return;
+  getDraftScenes().unshift({
+    id: Date.now().toString(),
+    title: title || 'Sin título',
+    text: currentOutput,
+    state: 'draft',
+    notes: '',
+    createdAt: Date.now(),
+  });
+  saveAll();
+  alert('✅ Guardada en Escenas como borrador: "' + (title || 'Sin título') + '"');
+}
+
+function deleteDraftScene(i) {
+  if (!confirm('¿Eliminar esta escena en progreso?')) return;
+  getDraftScenes().splice(i, 1);
+  saveAll(); renderScenesList();
+}
+
+function moveDraftToChapter(i) {
+  const sc = getDraftScenes()[i];
+  if (!sc.text) { alert('La escena no tiene texto todavía. Escríbela primero desde "Editar".'); return; }
+  if (!chapters().length) { alert('Primero crea al menos un capítulo en la pestaña Capítulos.'); return; }
+  const sel = document.getElementById('scene-chapter-select');
+  sel.innerHTML = '<option value="">-- Sin capítulo --</option>' +
+    chapters().map((ch, ci) => `<option value="${ci}">${ch.title}</option>`).join('');
+  document.getElementById('scene-title-input').value = sc.title || '';
+  window._movingDraftIdx = i;
+  document.getElementById('save-modal').classList.remove('hidden');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// GALERÍA DEL PROYECTO
+// ══════════════════════════════════════════════════════════════════
+function getGallery() {
+  if (!P().gallery) P().gallery = [];
+  return P().gallery;
+}
+
+async function addGalleryImages(event) {
+  const files = [...event.target.files];
+  for (const file of files) {
+    if (file.size > 4 * 1024 * 1024) { alert(file.name + ' es demasiado grande (máx 4MB)'); continue; }
+    try {
+      const b64 = await fileToBase64(file);
+      getGallery().push({ id: Date.now().toString() + Math.random(), src: b64, caption: file.name.replace(/\.[^.]+$/, '') });
+    } catch(e) { console.error(e); }
+  }
+  saveAll();
+  renderGallery();
+  event.target.value = '';
+}
+
+function renderGallery() {
+  const el = document.getElementById('gallery-grid');
+  const imgs = getGallery();
+  if (!imgs.length) {
+    el.innerHTML = '<p style="color:#6a5e50;font-size:14px;grid-column:1/-1;">Todavía no hay imágenes. Añade referencias visuales, mood boards, mapas...</p>';
+    return;
+  }
+  el.innerHTML = imgs.map((img, i) => `
+    <div class="gallery-item" onclick="openLightbox('${img.src}')">
+      <img src="${img.src}" alt="${img.caption}">
+      <div class="gallery-caption">${img.caption}</div>
+      <button class="gallery-del" onclick="event.stopPropagation();deleteGalleryImg(${i})" title="Eliminar">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteGalleryImg(i) {
+  getGallery().splice(i, 1);
+  saveAll(); renderGallery();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// IMÁGENES DE REFERENCIA
+// ══════════════════════════════════════════════════════════════════
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = e => res(e.target.result);
+    reader.onerror = () => rej(new Error('Error leyendo imagen'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function setCharImg(event, i) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) { alert('La imagen es demasiado grande. Máximo 3MB.'); return; }
+  try {
+    const b64 = await fileToBase64(file);
+    P().characters[i].image = b64;
+    saveAll(); renderCharsList();
+  } catch(e) { alert('Error al cargar la imagen.'); }
+}
+
+function removeCharImg(i) {
+  delete P().characters[i].image;
+  saveAll(); renderCharsList();
+}
+
+async function setLocImg(event, i) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) { alert('La imagen es demasiado grande. Máximo 3MB.'); return; }
+  try {
+    const b64 = await fileToBase64(file);
+    P().locations[i].image = b64;
+    saveAll(); renderLocsList();
+  } catch(e) { alert('Error al cargar la imagen.'); }
+}
+
+function removeLocImg(i) {
+  delete P().locations[i].image;
+  saveAll(); renderLocsList();
+}
+
+function openLightbox(src) {
+  const lb = document.createElement('div');
+  lb.className = 'img-lightbox';
+  lb.innerHTML = `<img src="${src}" alt="Referencia visual">`;
+  lb.onclick = () => document.body.removeChild(lb);
+  document.body.appendChild(lb);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PWA
+// ══════════════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('install-banner').classList.remove('hidden');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.add('hidden');
+});
+document.getElementById('install-dismiss').addEventListener('click', () => {
+  document.getElementById('install-banner').classList.add('hidden');
+});
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+// Init async — carga local + nube
+(async () => {
+  await loadAll();
+  renderProjectBar();
+  renderCharSelector();
+  renderLocSelector();
+  updateTabCounts();
+})();
+</script>
+</body>
+</html>
